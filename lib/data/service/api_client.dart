@@ -8,16 +8,18 @@ import 'package:flutter/services.dart';
 class ApiClient {
   Future<List<Absences>> getAbsences() async {
     final json = await _loadAsset(AppAssets.absences);
-    return json.map<Absences>(Absences.fromJson).toList();
+    final listJson = (json["payload"] as List).cast<Map<String, dynamic>>();
+    return listJson.map<Absences>(Absences.fromJson).toList();
   }
 
   Future<List<Members>> getMembers() async {
     final json = await _loadAsset(AppAssets.members);
-    return json.map<Members>(Members.fromJson).toList();
+    final listJson = (json["payload"] as List).cast<Map<String, dynamic>>();
+    return listJson.map<Members>(Members.fromJson).toList();
   }
 
-  Future<List<Map<String, dynamic>>> _loadAsset(String asset) async {
+  Future<Map<String, dynamic>> _loadAsset(String asset) async {
     final localData = await rootBundle.loadString(asset);
-    return (jsonDecode(localData) as List).cast<Map<String, dynamic>>();
+    return jsonDecode(localData);
   }
 }
