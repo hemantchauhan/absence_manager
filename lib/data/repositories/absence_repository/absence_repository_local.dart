@@ -11,15 +11,21 @@ class AbsenceRepositoryLocal implements AbsenceRepository {
   final ApiClient _localDataService;
 
   @override
-  Future<List<Absences>> getAbsences({int page = 1, int limit = 10}) async {
+  Future<(List<Absences>, int totalCount)> getAbsences({
+    int page = 1,
+    int limit = 10,
+  }) async {
     await Future.delayed(const Duration(seconds: 2)); // Simulated API delay
 
     final absences = await _localDataService.getAbsences();
     final startIndex = (page - 1) * limit;
     final endIndex = startIndex + limit;
-    return absences.sublist(
-      startIndex,
-      endIndex > absences.length ? absences.length : endIndex,
+    return (
+      absences.sublist(
+        startIndex,
+        endIndex > absences.length ? absences.length : endIndex,
+      ),
+      absences.length,
     );
   }
 }

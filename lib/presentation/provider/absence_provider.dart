@@ -13,16 +13,21 @@ enum DateRangeFilter { lastMonth, last3Months, allTime }
 
 @riverpod
 class AbsenceNotifier extends _$AbsenceNotifier {
-  List<Absences> absences = [];
+  List<Absences> absences = []; // original raw data
+  List<Absences> filteredAbsences = []; // filtered data
 
   @override
-  Future<List<Absences>> build() {
-    MembersRepository membersRepository = ref.read(membersRepositoryProvider);
-    AbsenceRepository absenceRepository = ref.read(absenceRepositoryProvider);
+  Future<List<Absences>> build() async {
+    try {
+      MembersRepository membersRepository = ref.read(membersRepositoryProvider);
+      AbsenceRepository absenceRepository = ref.read(absenceRepositoryProvider);
 
-    loadMembers(membersRepository);
-    loadAbsences(absenceRepository);
-    return Future.value(absences);
+      await loadMembers(membersRepository);
+      await loadAbsences(absenceRepository);
+      return filteredAbsences;
+    } catch (e) {
+      rethrow;
+    }
   }
 
   int _currentPage = 1;
@@ -33,6 +38,9 @@ class AbsenceNotifier extends _$AbsenceNotifier {
   bool get isLoadingMore => _isLoadingMore;
 
   List<Members> _members = [];
+
+  int _totalCount = 0;
+  int get totalCount => _totalCount;
 
   AbsenceType? _typeFilter;
   DateRangeFilter _dateFilter = DateRangeFilter.allTime;
@@ -54,13 +62,16 @@ class AbsenceNotifier extends _$AbsenceNotifier {
       //_currentPage = page;
 
       final result = await absenceRepository.getAbsences(page: _currentPage);
-      _hasMoreData = result.length == 10;
+      List<Absences> response = result.$1;
+      _totalCount = result.$2;
+      _hasMoreData = response.length == 10;
 
-      _updateAbsenceMemberName(result);
-
-      state = AsyncData(result);
+      _updateAbsenceMemberName(response);
+      absences = response;
+      _applyFilters();
     } catch (e, st) {
-      //state = AsyncError(e, st);
+      state = AsyncError(e, st);
+      rethrow;
     }
   }
 
@@ -69,26 +80,31 @@ class AbsenceNotifier extends _$AbsenceNotifier {
 
     try {
       _isLoadingMore = true;
+      forceRebuild();
+
       _currentPage++;
       AbsenceRepository absenceRepository = ref.read(absenceRepositoryProvider);
       final result = await absenceRepository.getAbsences(page: _currentPage);
-      _hasMoreData = result.length == 10;
-
-      state = state.whenData((existing) => [...existing, ...result]);
+      List<Absences> response = result.$1;
+      _hasMoreData = response.length == 10;
+      _updateAbsenceMemberName(response);
+      absences = [...absences, ...response];
+      _applyFilters();
     } catch (e) {
       // Optional: store error state for load more
     }
 
     _isLoadingMore = false;
+    forceRebuild();
   }
 
   List<Absences> _updateAbsenceMemberName(List<Absences> absencesResponse) {
-    // Create a quick lookup map for addresses by id
+    //Create a quick lookup map for addresses by id
     final membersMap = {
       for (var member in _members) member.userId: member.name,
     };
 
-    // Compare and assign
+    //Compare and assign
     for (var i = 0; i < absencesResponse.length; i++) {
       if (membersMap.containsKey(absencesResponse[i].userId)) {
         absencesResponse[i].memberName =
@@ -112,27 +128,36 @@ class AbsenceNotifier extends _$AbsenceNotifier {
   void _applyFilters() {
     var filtered = List<Absences>.from(absences);
 
-    // Absence type filter
+    //Type filter
     if (_typeFilter != null) {
       filtered = filtered.where((a) => a.type == _typeFilter!).toList();
     }
 
-    // Date filter
+    //Date filter
     final now = DateTime.now();
-    DateTime cutoff;
+    DateTime? cutoff;
     switch (_dateFilter) {
       case DateRangeFilter.lastMonth:
-        cutoff = DateTime(now.year, now.month - 1, now.day);
-        filtered = filtered.where((a) => a.startDate.isAfter(cutoff)).toList();
+        cutoff = now.subtract(const Duration(days: 30));
         break;
       case DateRangeFilter.last3Months:
-        cutoff = DateTime(now.year, now.month - 3, now.day);
-        filtered = filtered.where((a) => a.startDate.isAfter(cutoff)).toList();
+        cutoff = now.subtract(const Duration(days: 90));
         break;
       case DateRangeFilter.allTime:
+        cutoff = null;
         break;
     }
+    if (cutoff != null) {
+      filtered = filtered.where((a) => a.startDate.isAfter(cutoff!)).toList();
+    }
 
-    state = AsyncData(filtered);
+    filteredAbsences = filtered;
+    state = AsyncData(filteredAbsences);
+  }
+
+  forceRebuild() {
+    // Force rebuild so UI sees isLoadingMore change
+    // need to handle this state in a cleaner way
+    state = state.whenData((existing) => [...existing]);
   }
 }

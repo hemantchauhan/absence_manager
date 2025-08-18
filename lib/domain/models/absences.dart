@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 enum AbsenceType { vacation, sickness }
@@ -96,7 +97,7 @@ class Absences {
   }
 
   String get period =>
-      'Start Date: ${DateFormat('MMM dd').format(startDate)} - End Date: ${DateFormat('MMM dd').format(endDate)}';
+      '${DateFormat('MMM dd').format(startDate)} - ${DateFormat('MMM dd').format(endDate)}';
 
   Map<String, dynamic> toJson() => {
     "admitterId": admitterId,
@@ -114,6 +115,19 @@ class Absences {
     "type": typeValues.reverse[type],
     "userId": userId,
   };
+
+  Color statusColor() {
+    switch (status) {
+      case AbsenceStatus.requested:
+        return Colors.orange;
+      case AbsenceStatus.approved:
+        return Colors.green;
+      case AbsenceStatus.rejected:
+        return Colors.red;
+      case null:
+        return Colors.grey;
+    }
+  }
 }
 
 AbsenceStatus getAbsenceStatus(DateTime? confirmedAt, DateTime? rejectedAt) {
