@@ -9,59 +9,51 @@ class FiltersRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.watch(absenceNotifierProvider.notifier);
-    final typeFilter = ref.watch(
-      absenceNotifierProvider.select((s) => notifier.typeFilter),
-    );
-    final dateFilter = ref.watch(
-      absenceNotifierProvider.select((s) => notifier.dateFilter),
-    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Absence Type Chips
+        //Absence Type Chips
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
               label: const Text('All'),
-              selected: typeFilter == null,
+              selected: notifier.typeFilter == null,
               onSelected: (_) => notifier.setTypeFilter(null),
             ),
             ChoiceChip(
               label: const Text('Vacation'),
-              selected: typeFilter == AbsenceType.vacation,
+              selected: notifier.typeFilter == AbsenceType.vacation,
               onSelected: (_) => notifier.setTypeFilter(AbsenceType.vacation),
             ),
             ChoiceChip(
               label: const Text('Sickness'),
-              selected: typeFilter == AbsenceType.sickness,
+              selected: notifier.typeFilter == AbsenceType.sickness,
               onSelected: (_) => notifier.setTypeFilter(AbsenceType.sickness),
             ),
           ],
         ),
-
         const SizedBox(height: 12),
-
-        // Date Range Chips
+        //Date Range Chips
         Wrap(
           spacing: 8,
           children: [
             ChoiceChip(
               label: const Text('Last Month'),
-              selected: dateFilter == DateRangeFilter.lastMonth,
+              selected: notifier.dateFilter == DateRangeFilter.lastMonth,
               onSelected:
                   (_) => notifier.setDateFilter(DateRangeFilter.lastMonth),
             ),
             ChoiceChip(
               label: const Text('Last 3 Months'),
-              selected: dateFilter == DateRangeFilter.last3Months,
+              selected: notifier.dateFilter == DateRangeFilter.last3Months,
               onSelected:
                   (_) => notifier.setDateFilter(DateRangeFilter.last3Months),
             ),
             ChoiceChip(
               label: const Text('All Time'),
-              selected: dateFilter == DateRangeFilter.allTime,
+              selected: notifier.dateFilter == DateRangeFilter.allTime,
               onSelected:
                   (_) => notifier.setDateFilter(DateRangeFilter.allTime),
             ),

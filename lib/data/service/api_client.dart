@@ -9,7 +9,14 @@ class ApiClient {
   Future<List<Absences>> getAbsences() async {
     final json = await _loadAsset(AppAssets.absences);
     final listJson = (json["payload"] as List).cast<Map<String, dynamic>>();
-    return listJson.map<Absences>(Absences.fromJson).toList();
+
+    List<Absences> absences =
+        listJson.map<Absences>(Absences.fromJson).toList();
+    absences.sort((a, b) {
+      return a.startDate.compareTo(b.startDate);
+    });
+
+    return absences;
   }
 
   Future<List<Members>> getMembers() async {

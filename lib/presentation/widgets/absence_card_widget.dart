@@ -16,7 +16,7 @@ class CardWidget extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Header row: Name + Status
+            //Name & Status
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -43,10 +43,8 @@ class CardWidget extends ConsumerWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 8),
-
-            /// Absence Type + Period
+            //Absence Type & Period
             Row(
               children: [
                 Chip(
@@ -63,10 +61,8 @@ class CardWidget extends ConsumerWidget {
                 ),
               ],
             ),
-
             const SizedBox(height: 8),
-
-            /// Member note (optional)
+            //Member note (optional)
             if (absence.memberNote.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
@@ -75,8 +71,7 @@ class CardWidget extends ConsumerWidget {
                   style: const TextStyle(fontStyle: FontStyle.italic),
                 ),
               ),
-
-            /// Admitter note (optional)
+            //Admitter note (optional)
             if (absence.admitterNote.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

@@ -19,6 +19,8 @@ class AbsenceNotifier extends _$AbsenceNotifier {
   @override
   Future<List<Absences>> build() async {
     try {
+      //using local provider for now
+      //add flavours and override ProviderScope to load local or remote provider
       MembersRepository membersRepository = ref.read(membersRepositoryProvider);
       AbsenceRepository absenceRepository = ref.read(absenceRepositoryProvider);
 
@@ -51,7 +53,7 @@ class AbsenceNotifier extends _$AbsenceNotifier {
   Future<void> loadMembers(MembersRepository membersRepository) async {
     try {
       _members = await membersRepository.getMembers();
-    } catch (e, st) {
+    } catch (e) {
       // unable to get members
     }
   }
@@ -59,11 +61,11 @@ class AbsenceNotifier extends _$AbsenceNotifier {
   Future<void> loadAbsences(AbsenceRepository absenceRepository) async {
     try {
       state = const AsyncLoading();
-      //_currentPage = page;
 
-      final result = await absenceRepository.getAbsences(page: _currentPage);
-      List<Absences> response = result.$1;
-      _totalCount = result.$2;
+      final (List<Absences> response, int totalCount) = await absenceRepository
+          .getAbsences(page: _currentPage);
+
+      _totalCount = totalCount;
       _hasMoreData = response.length == 10;
 
       _updateAbsenceMemberName(response);
@@ -84,8 +86,9 @@ class AbsenceNotifier extends _$AbsenceNotifier {
 
       _currentPage++;
       AbsenceRepository absenceRepository = ref.read(absenceRepositoryProvider);
-      final result = await absenceRepository.getAbsences(page: _currentPage);
-      List<Absences> response = result.$1;
+      final (List<Absences> response, int totalCount) = await absenceRepository
+          .getAbsences(page: _currentPage);
+
       _hasMoreData = response.length == 10;
       _updateAbsenceMemberName(response);
       absences = [...absences, ...response];

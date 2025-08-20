@@ -36,6 +36,7 @@ class Absences {
     required this.type,
     required this.userId,
     required this.status,
+    this.memberName = '',
   });
 
   Absences copyWith({

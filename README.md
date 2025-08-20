@@ -12,7 +12,7 @@ A Flutter application for managing employee absences. Built as part of a coding 
   - Loading state while fetching data.
   - Error state if data loading fails.
   - Empty state if no absences are found (initially or after filtering).
-- **Calendar Integration**: Export absences to an iCal (.ics) file for import into calendar apps.
+- **Calendar Integration**: Export absences to an iCal (.ics) file for import into mail/calendar apps.
 - **State Management**: Uses Riverpod for efficient, testable state management.
 - **Tests**: Includes unit tests for the repository and widget tests for UI components.
 - **Code Quality**: Follows clean code principles with linting via `flutter_lints`.
@@ -31,3 +31,52 @@ A Flutter application for managing employee absences. Built as part of a coding 
   -  data/              # repositories, services
   -  domain/            # models
   -  presentation/      # screens, widgets and Riverpod providers
+
+
+## Setup
+1. **Clone the Repository**:
+   git clone <https://github.com/hemantchauhan/absence_manager.git>
+   cd absence_manager
+
+2. **Install Dependencies**:
+   Run the following to install required packages:
+   -  flutter pub get
+
+3. **Run the App**:
+   Start the app on a connected device or emulator:
+   -  flutter run
+
+
+## Running Tests
+- Unit and widget tests are included for the Notifier and UI components.
+- Run tests with:
+  - flutter test
+
+
+  ## Dependencies
+- `flutter_riverpod`: For state management.
+- `intl`: For date formatting.
+- `ical`, `path_provider`, `share_plus`: For iCal export (bonus feature).
+- `flutter_lints`: For code linting.
+- `flutter_test`: For testing.
+
+
+## Notes
+- The app assumes `absences.json` follows the specified structure. Adjust the `Absence.fromJson` method if the JSON format differs.
+- The iCal export generates a `.ics` file and shares it via the system's share dialog.
+
+## Assumptions
+- JSON data is loaded from assets for simplicity, simulating a backend.
+- Absence types are limited to `sickness` and `vacation` (extendable via `AbsenceType` enum).
+- Pagination is implemented in-memory by slicing the filtered list.
+
+## Future Improvements
+- Add share button to share generated iCal file.
+- Add integration tests for the full app flow.
+
+## License
+- This project is for demonstration purposes as part of a coding challenge.
+
+## Author
+Hemant Chauhan
+Senior Flutter Developer
